@@ -25,7 +25,13 @@ jobs:
       - name: Unpack the static build
         run: |
           mkdir -p _site /tmp/src
-          if [ -f site.tar.gz ]; then SITE=site.tar.gz; else SITE=$(ls -1 site.tar*.gz 2>/dev/null | sort -V | tail -1 || true); fi
+          SITE=""
+          if [ -f CURRENT_BUILD ]; then
+            WANT=$(tr -d '\r\n' < CURRENT_BUILD)
+            [ -f "$WANT" ] && SITE="$WANT"
+          fi
+          if [ -z "$SITE" ] && [ -f site.tar.gz ]; then SITE=site.tar.gz; fi
+          if [ -z "$SITE" ]; then SITE=$(ls -1 site.tar*.gz 2>/dev/null | sort -V | tail -1 || true); fi
           SRC=$(ls -1 metrichub-source.tar*.gz 2>/dev/null | sort -V | tail -1 || true)
           if [ -n "$SITE" ]; then
             tar -xzf "$SITE" -C _site
