@@ -28,7 +28,7 @@ jobs:
           SITE=""
           if [ -f CURRENT_BUILD ]; then
             WANT=$(tr -d '\r\n' < CURRENT_BUILD)
-            [ -f "$WANT" ] && SITE="$WANT"
+            if [ -f "$WANT" ]; then SITE="$WANT"; fi
           fi
           if [ -z "$SITE" ] && [ -f site.tar.gz ]; then SITE=site.tar.gz; fi
           if [ -z "$SITE" ]; then SITE=$(ls -1 site.tar*.gz 2>/dev/null | sort -V | tail -1 || true); fi
