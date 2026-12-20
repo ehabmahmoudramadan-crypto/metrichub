@@ -1,0 +1,44 @@
+name: seed-source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  seed:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'seed the source tree')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace main with the browsable source tree
+        run: |
+          mkdir -p /tmp/src
+          tar -xzf metrichub-source.tar.gz -C /tmp/src
+          rm -rf /tmp/src/.github
+          mkdir -p /tmp/src/.github
+          cp -r .github/. /tmp/src/.github/
+          cd /tmp/src
+          git init -b main
+          git config user.name "MetricHub bot"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "MetricHub: source tree, schema and static build"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" main
+      - name: Publish Pages
+        run: |
+          mkdir -p _site
+          tar -xzf /tmp/src/site.tar.gz -C _site
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4

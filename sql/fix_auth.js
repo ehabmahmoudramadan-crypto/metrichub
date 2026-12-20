@@ -1,0 +1,4 @@
+const ed = window.monaco.editor.getEditors()[0];
+ed.setValue("update auth.users set\n  confirmation_token = coalesce(confirmation_token, ''),\n  recovery_token = coalesce(recovery_token, ''),\n  email_change_token_new = coalesce(email_change_token_new, ''),\n  email_change = coalesce(email_change, ''),\n  email_change_token_current = coalesce(email_change_token_current, ''),\n  phone_change = coalesce(phone_change, ''),\n  phone_change_token = coalesce(phone_change_token, ''),\n  reauthentication_token = coalesce(reauthentication_token, ''),\n  is_sso_user = coalesce(is_sso_user, false),\n  is_anonymous = coalesce(is_anonymous, false),\n  aud = 'authenticated',\n  role = 'authenticated'\nwhere email in ('demo@metrichub.app', 'rival@metrichub.app');\n\nselect email, confirmation_token is null as ct_null, aud, role, email_confirmed_at is not null as confirmed\nfrom auth.users where email like '%metrichub.app';\n");
+ed.focus();
+return 'ok';
