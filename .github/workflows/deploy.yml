@@ -25,7 +25,13 @@ jobs:
       - name: Unpack the static build
         run: |
           mkdir -p _site
-          tar -xzf site.tar.gz -C _site
+          if [ -f site.tar.gz ]; then
+            tar -xzf site.tar.gz -C _site
+          else
+            mkdir -p /tmp/src
+            tar -xzf metrichub-source.tar.gz -C /tmp/src
+            tar -xzf /tmp/src/site.tar.gz -C _site
+          fi
           touch _site/.nojekyll
           ls _site | head
       - uses: actions/configure-pages@v5
