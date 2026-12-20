@@ -22,6 +22,7 @@ Method: every action below was performed on the deployed build in a real browser
 | Dashboard Builder | Saved the current order as "QA layout" | Layout chip appeared with 8 widgets and was written to `mh_layouts` |
 | Dashboard Builder | Applied the "Deep dive" layout | Widget widths changed to that layout's spans (4/4) |
 | Dashboard Builder | Toggled Share on, then off | Button flipped to "Sharing on" with Copy link, and the row's `share_enabled` flipped in the database |
+| Dashboard Builder | Add widget → Add to dashboard | Dialog closed and a new widget row was written (`mh_widgets` went 32 → 33, kind `line`, metric `revenue`, default title). An earlier attempt with scripted clicks inserted nothing, so this control needs a real pointer: the pass is on the trusted click |
 | Reports | New report → "QA monthly report" → Save | Report card created and listed |
 | Reports | PDF | "PDF generated"; jsPDF built the file in the browser |
 | Reports | CSV | "CSV exported"; file built and downloaded |
@@ -51,8 +52,7 @@ Method: every action below was performed on the deployed build in a real browser
 
 ## Not exercised, and why
 
-- **Drag to reorder widgets**: the handles render and the sortable context is live, but scripted pointer events do not trigger dnd-kit's drag; it needs a real pointer. Unverified.
-- **Add widget**: opening the dialog and clicking "Add to dashboard" did not insert a row on two attempts (the widget count stayed at 32). This is an open bug, not a pass.
+- **Drag to reorder widgets**: the handles render and the sortable context is live, but scripted pointer events do not trigger dnd-kit's drag, and the same class of scripted click failed on Add widget until a trusted click was used. Reorder is therefore unverified, not failed.
 - **Mobile sidebar drawer**: no viewport emulation was used, so the drawer is untested.
 - **Metric definition inline edit**: the field renders and saves on blur in code, but no edit was committed during this pass.
 - **Password reset**: the form switches to reset mode, but no email was sent, so the flow is untested end to end.
